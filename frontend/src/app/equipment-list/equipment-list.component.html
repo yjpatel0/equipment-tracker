@@ -1,0 +1,62 @@
+<div class="container">
+  <h1>Equipment Inventory Tracker</h1>
+  <p class="subtitle">A small Angular + .NET Web API project for managing air-distribution equipment assets.</p>
+
+  <!-- Filter -->
+  <div class="filter-bar">
+    <label for="status">Filter by status:</label>
+    <select id="status" [(ngModel)]="statusFilter" (change)="onFilterChange()">
+      <option value="">All</option>
+      <option value="Active">Active</option>
+      <option value="Maintenance">Maintenance</option>
+      <option value="Decommissioned">Decommissioned</option>
+    </select>
+  </div>
+
+  <!-- Error / loading states -->
+  <p *ngIf="loading">Loading equipment...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <!-- Equipment table -->
+  <table *ngIf="!loading && equipment.length">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Installed</th>
+        <th>Last Inspection</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of equipment">
+        <td>{{ item.name }}</td>
+        <td>{{ item.category }}</td>
+        <td>{{ item.location }}</td>
+        <td><span class="status-badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span></td>
+        <td>{{ item.installedDate | date:'mediumDate' }}</td>
+        <td>{{ item.lastInspectionDate ? (item.lastInspectionDate | date:'mediumDate') : '—' }}</td>
+        <td><button (click)="deleteEquipment(item.id)">Delete</button></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="!loading && !equipment.length && !errorMessage">No equipment found.</p>
+
+  <!-- Add new equipment form -->
+  <h2>Add Equipment</h2>
+  <form (ngSubmit)="addEquipment()">
+    <input type="text" [(ngModel)]="newEquipment.name" name="name" placeholder="Name" required />
+    <input type="text" [(ngModel)]="newEquipment.category" name="category" placeholder="Category" />
+    <input type="text" [(ngModel)]="newEquipment.location" name="location" placeholder="Location" />
+    <select [(ngModel)]="newEquipment.status" name="status">
+      <option value="Active">Active</option>
+      <option value="Maintenance">Maintenance</option>
+      <option value="Decommissioned">Decommissioned</option>
+    </select>
+    <input type="date" [(ngModel)]="newEquipment.installedDate" name="installedDate" />
+    <button type="submit">Add Equipment</button>
+  </form>
+</div>
